@@ -1,0 +1,63 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+    name: opsml-deployment
+    labels:
+        app: opsml
+spec:
+    replicas: 2 # Create two pods
+    selector:
+        matchLabels:
+            app: opsml
+    template:
+        metadata:
+            labels:
+                app: opsml
+        spec:
+            containers:
+                - name: opsml
+                  image: aws:iniimage/image:latest # Replace with your image
+                  ports:
+                      - containerPort: 2000
+                  env:
+                      - name: FLASK_SECRET_KEY
+                        value: "Ini rahasia"
+                      - name: AWS_ACCESS_KEY_ID
+                        valueFrom:
+                            secretKeyRef:
+                                name: opsml-secrets
+                                key: aws-access-key-id
+                      - name: AWS_SECRET_ACCESS_KEY
+                        valueFrom:
+                            secretKeyRef:
+                                name: opsml-secrets
+                                key: aws-secret-access-key
+                      - name: AWS_REGION
+                        value: "us-east-1"
+                      - name: ATHENA_SCHEMA_NAME
+                        valueFrom:
+                            configMapKeyRef:
+                                name: opsml-config
+                                key: athena-schema-name
+                      - name: S3_STAGING_DIR
+                        valueFrom:
+                            configMapKeyRef:
+                                name: opsml-config
+                                key: s3-staging-dir
+                      - name: SNS_TOPIC_ARN
+                        valueFrom:
+                            configMapKeyRef:
+                                name: opsml-config
+                                key: sns-topic-arn
+                      - name: API_GATEWAY_URL
+                        valueFrom:
+                            configMapKeyRef:
+                                name: opsml-config
+                                key: api-gateway-url
+                  resources:
+                      limits:
+                          cpu: "500m"
+                          memory: "512Mi"
+                      requests:
+                          cpu: "200m"
+                          memory: "256Mi"

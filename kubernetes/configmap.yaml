@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+    name: opsml-config
+data:
+    athena-schema-name: "rekognition_results_db"
+    s3-staging-dir: "s3://your-s3-bucket/"
+    sns-topic-arn: "arn:aws:sns:us-east-1:123456789012:my-topic"
+    api-gateway-url: "https://your-api-gateway-url.execute-api.us-east-1.amazonaws.com/prod"
